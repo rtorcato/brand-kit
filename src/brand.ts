@@ -61,6 +61,15 @@ function esc(s: string): string {
 		.replace(/"/g, '&quot;')
 }
 
+/** Inverse of {@link esc}, for text read back out of an attribute it wrote. */
+function unesc(s: string): string {
+	return s
+		.replace(/&quot;/g, '"')
+		.replace(/&gt;/g, '>')
+		.replace(/&lt;/g, '<')
+		.replace(/&amp;/g, '&')
+}
+
 /**
  * Balanced word wrap to a character budget. Character-budgeted rather than
  * measured because there is no text metric available here — the templates are
@@ -190,11 +199,11 @@ export function taglineFits(tagline: string): boolean {
 export interface BrandOptions {
 	/** Also write banner-light.svg and banner-mobile-light.svg for GitHub's light theme. */
 	light?: boolean
-	/** Short banner line; falls back to the family entry, then package.json's description. */
+	/** Short banner line; falls back to the family entry, the one in brand/banner.svg, then package.json's description. */
 	tagline?: string
 	/** Accent hex; falls back to the family entry, the docs theme, the favicon, then grey. */
 	accent?: string
-	/** Rewrite the generated sources that differ, e.g. after a tagline or accent change. Never favicon.svg. */
+	/** Rewrite the generated sources that differ, e.g. after a tagline or accent change. Never favicon.svg. Also lets the README banner alt follow the resolved tagline. */
 	update?: boolean
 	/** Also write the {@link SOCIAL} canvases. Once written, `update` keeps them current without it. */
 	social?: boolean
@@ -206,6 +215,23 @@ export const familyEntry = (pkgName: string | undefined): FamilyMember | undefin
 
 /** Drawn on the banner when nothing names a tagline, so it must never become the README alt text. */
 const TAGLINE_PLACEHOLDER = 'Add a short tagline with --tagline.'
+
+/**
+ * The tagline `brand/banner.svg` already carries, read back from the
+ * `aria-label="<name> — <tagline>"` every canvas writes. Null when the banner
+ * is missing, hand-edited past that shape, or still shows the placeholder.
+ */
+async function bannerTagline(targetDir: string, name: string): Promise<string | null> {
+	const file = path.join(targetDir, 'brand', 'banner.svg')
+	if (!(await exists(file))) return null
+	const label = (await read(file)).match(/<svg\b[^>]*\baria-label="([^"]*)"/)?.[1]
+	if (!label) return null
+	const prefix = `${name} — `
+	const text = unesc(label)
+	if (!text.startsWith(prefix)) return null
+	const tagline = text.slice(prefix.length).trim()
+	return tagline && tagline !== TAGLINE_PLACEHOLDER ? tagline : null
+}
 
 export async function resolveBrandMeta(
 	pkg: Pkg,
@@ -224,7 +250,14 @@ export async function resolveBrandMeta(
 		NEUTRAL_ACCENT
 	return {
 		name,
-		tagline: opts.tagline || member?.tagline || description || TAGLINE_PLACEHOLDER,
+		// The banner beats package.json's description: in a non-JS repo the root
+		// description often describes the dev tooling, not the project (#159).
+		tagline:
+			opts.tagline ||
+			member?.tagline ||
+			(await bannerTagline(targetDir, name)) ||
+			description ||
+			TAGLINE_PLACEHOLDER,
 		accent,
 		install: pkgName && pkg?.private !== true ? pkgName : null,
 		background: await exists(path.join(targetDir, 'brand', 'background.png')),
@@ -795,6 +828,18 @@ export function hasBanner(readme: string): boolean {
 	})
 }
 
+/** The `<img alt>` inside the README's marked banner block, unescaped, or null. */
+export function bannerAlt(readme: string): string | null {
+	for (const [open, close] of [[BANNER_START, BANNER_END], LEGACY_MARKERS]) {
+		const start = readme.indexOf(open)
+		const end = readme.indexOf(close)
+		if (start === -1 || end <= start) continue
+		const alt = readme.slice(start, end).match(/<img\b[^>]*\balt="([^"]*)"/)?.[1]
+		return alt ? unesc(alt) : null
+	}
+	return null
+}
+
 /**
  * Put the banner block at the top of a README. Refreshes an existing marked
  * block in place; otherwise prepends. A bare `banner.png` mention (an outputs
@@ -877,11 +922,15 @@ export async function addReadmeBanner(
 	const light =
 		(await exists(path.join(targetDir, 'brand', 'banner-light.png'))) &&
 		(await exists(path.join(targetDir, 'brand', 'banner-mobile-light.png')))
-	const tagline = meta.tagline === TAGLINE_PLACEHOLDER ? undefined : meta.tagline
+	const resolved = meta.tagline === TAGLINE_PLACEHOLDER ? undefined : meta.tagline
+	// An alt already in the README is kept unless --tagline or --update asks for a new one (#159).
+	const keepAlt = !opts.tagline && !opts.update
 	const written: string[] = []
 	const put = async (rel: string, base?: string): Promise<void> => {
 		const target = path.join(targetDir, rel)
 		const current = await read(target)
+		const existing = keepAlt ? bannerAlt(current) : null
+		const tagline = existing ?? resolved
 		const next = upsertBanner(current, buildBannerBlock(name, light, tagline, base))
 		if (next === current) return
 		await writeFile(target, next)
