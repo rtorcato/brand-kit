@@ -84,6 +84,22 @@ test('doctor warns when a source drifts from the current brand meta, but not for
 	)
 })
 
+test('doctor reads the tagline back from banner.svg, not package.json description (#159)', () => {
+	const dir = repo()
+	writeFileSync(
+		join(dir, 'package.json'),
+		JSON.stringify({ name: 'tool-repo', private: true, description: 'Dev tooling only.' })
+	)
+	run(dir, '--tagline', 'Explainer videos & more')
+	const drift = JSON.parse(run(dir, 'doctor', '--json').stdout).checks.filter((c) =>
+		c.detail?.includes('brand-kit --update')
+	)
+	assert.deepEqual(drift, [])
+	// --update without --tagline keeps the banner's tagline rather than the description.
+	run(dir, '--update')
+	assert.match(readFileSync(join(dir, 'brand/banner.svg'), 'utf8'), /Explainer videos &amp; more/)
+})
+
 test('render.sh prints its skip message without running npx; doctor flags and --update fixes an old one (#72)', () => {
 	const dir = repo()
 	run(dir)

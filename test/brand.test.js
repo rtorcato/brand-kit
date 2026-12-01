@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import {
 	addReadmeBanner,
+	bannerAlt,
 	BANNER_END,
 	BANNER_START,
 	bannerMobileSvg,
@@ -109,6 +110,25 @@ test('the README banner alt is the tagline, else "<name> banner", never the plac
 	}
 	assert.match(await readmeFor({ tagline: 'Ship & see' }), /alt="Ship &amp; see"/)
 	assert.match(await readmeFor({}), /alt="demo banner"/)
+})
+
+test('render keeps an existing README alt unless --tagline or --update asks (#159)', async () => {
+	const dir = mkdtempSync(join(tmpdir(), 'banner-keep-'))
+	mkdirSync(join(dir, 'brand'))
+	writeFileSync(join(dir, 'brand', 'banner.png'), '')
+	writeFileSync(
+		join(dir, 'package.json'),
+		JSON.stringify({ name: 'demo', description: 'Dev tooling only.' })
+	)
+	const block = buildBannerBlock('demo', false, 'Explainer "videos" & more')
+	writeFileSync(join(dir, 'README.md'), `${block}\n\n# demo\n`)
+	assert.equal(bannerAlt(readFileSync(join(dir, 'README.md'), 'utf8')), 'Explainer "videos" & more')
+	assert.deepEqual(await addReadmeBanner(dir, 'demo', {}), [])
+	assert.deepEqual(await addReadmeBanner(dir, 'demo', { update: true }), ['README.md'])
+	assert.match(readFileSync(join(dir, 'README.md'), 'utf8'), /alt="Dev tooling only\."/)
+	await addReadmeBanner(dir, 'demo', { tagline: 'New line' })
+	assert.match(readFileSync(join(dir, 'README.md'), 'utf8'), /alt="New line"/)
+	assert.equal(bannerAlt('# no banner'), null)
 })
 
 test('workspace package READMEs get an absolute-URL banner; root stays relative; idempotent', async () => {

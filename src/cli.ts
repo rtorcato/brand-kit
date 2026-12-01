@@ -35,7 +35,7 @@ Commands:
 
 Options:
   --dir <path>      Target repo (default: cwd)
-  --tagline <text>  Banner tagline (default: shared-docs entry, else package.json description)
+  --tagline <text>  Banner tagline (default: shared-docs entry, else brand/banner.svg, else package.json description)
   --accent <hex>    Accent colour (default: shared-docs entry, docs theme, favicon, else grey)
   --update          init: rewrite generated sources that differ (never favicon.svg)
   --social          init: also write avatar, Instagram post, story, and X, LinkedIn,
@@ -216,7 +216,7 @@ async function main(): Promise<number> {
 	// Render, then the README banner (it needs banner.png), then the docs-site copies.
 	const finish = async (): Promise<string[]> => {
 		const rendered = (await renderBrand(dir)) ?? []
-		const banner = await addReadmeBanner(dir, name, opts)
+		const banner = await addReadmeBanner(dir, name, { ...opts, update: values.update })
 		return [...rendered, ...banner, ...(await syncBrandToDocs(dir))]
 	}
 
