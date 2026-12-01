@@ -44,10 +44,10 @@
     "@rtorcato/shared-docs": "^1.18.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.3",
+    "@biomejs/biome": "^2.6.8",
     "@changesets/cli": "^3.0.3",
     "@rtorcato/repo-tooling": "^6.4.0",
-    "@types/node": "^26.6.5",
+    "@types/node": "^26.6.6",
     "publint": "^0.3.25",
     "typescript": "^7.0.2"
   },
