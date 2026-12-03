@@ -112,7 +112,9 @@ are deterministic and need no key; run `--ai` again only for new art. Your own
 - **Name:** `package.json` `name`, without the scope.
 - **Tagline:** `--tagline`, else the repo's entry in the
   [`@rtorcato/shared-docs`](https://github.com/rtorcato/shared-docs) sibling
-  list, else the `package.json` description.
+  list, else the tagline already in `brand/banner.svg`, else the `package.json`
+  description. `render` keeps an existing README banner alt; only `--tagline`
+  or `--update` rewrites it.
 - **Accent:** `--accent`, else the shared-docs entry, else the docs site's theme
   colour, else the favicon's colour, else neutral grey.
 
