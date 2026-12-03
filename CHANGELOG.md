@@ -1,5 +1,11 @@
 # @rtorcato/brand-kit
 
+## 1.2.2
+
+### Patch Changes
+
+- 18de894: Raise the `@rtorcato/shared-docs` dependency floor to `^1.20.0`.
+
 ## 1.2.1
 
 ### Patch Changes
