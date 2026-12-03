@@ -24,7 +24,7 @@ npx @rtorcato/brand-kit [init|render|doctor] [options]
 | `--dir <path>` | all | Target repo. Default: the current directory. |
 | `--tagline <text>` | `init` | Banner tagline. See [Configuration](./configuration.md#tagline). |
 | `--accent <hex>` | `init` | Accent colour as `#rrggbb`. See [Configuration](./configuration.md#accent). |
-| `--update` | `init` | Rewrite generated sources that differ. Never touches `favicon.svg`. |
+| `--update` | `init` | Rewrite generated sources that differ, and let the README banner alt follow the tagline. Never touches `favicon.svg`. |
 | `--social` | `init` | Also write the [social images](./outputs.md#social-images). |
 | `--light` | `init` | Also write `banner-light` and `banner-mobile-light`, and add them to the README `<picture>` for GitHub's light theme. |
 | `--ai` | `init` | Generate a logo and background. See [AI artwork](./ai-artwork.md). |

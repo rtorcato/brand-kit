@@ -112,12 +112,16 @@ are deterministic and need no key; run `--ai` again only for new art. Your own
 - **Name:** `package.json` `name`, without the scope.
 - **Tagline:** `--tagline`, else the repo's entry in the
   [`@rtorcato/shared-docs`](https://github.com/rtorcato/shared-docs) sibling
-  list, else the `package.json` description.
+  list, else the tagline already in `brand/banner.svg`, else the `package.json`
+  description.
 - **Accent:** `--accent`, else the shared-docs entry, else the docs site's theme
   colour, else the favicon's colour, else neutral grey.
 
 An existing `favicon.svg` (repo root or `apps/docs/static/img/`) is kept as the
 logo tile. `--update` never rewrites `brand/favicon.svg`.
+
+`render` leaves an existing README banner `alt` alone unless `--tagline` or
+`--update` is passed.
 
 In a repo with a Docusaurus site at `apps/docs`, the favicon and social card
 are also copied into `apps/docs/static/img/`.

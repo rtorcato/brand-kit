@@ -63,7 +63,9 @@ still carrying the older `js-tooling:banner` markers is rewritten to the
 `brand-kit` ones on the next `brand-kit init`.
 
 The `alt` text is the banner tagline: `--tagline`, else the shared-docs entry's
-tagline, else the `package.json` `description`. Quotes, `&`, `<` and `>` are
+tagline, else the tagline already in `brand/banner.svg`, else the `package.json`
+`description`. An alt already in the README is kept unless `--tagline` or
+`--update` is passed. Quotes, `&`, `<` and `>` are
 escaped. With no tagline at all, it falls back to `<name> banner`, as in
 `my-lib banner`.
 

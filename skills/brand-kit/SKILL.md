@@ -25,15 +25,16 @@ change the look through flags, never by hand-editing the generated SVGs.
    ```
 
    Add `--tagline "Short line"` and/or `--accent "#rrggbb"` when the user
-   gives them; otherwise defaults come from the shared-docs entry, then
-   `package.json`.
+   gives them; otherwise defaults come from the shared-docs entry, then the
+   tagline already in `brand/banner.svg`, then `package.json`.
 3. Verify: `npx @rtorcato/brand-kit doctor --json` (`--strict` exits 1 on
    warnings too, useful for CI). Report any fail/warn.
 
 ## Changing an existing kit
 
 - Retitle or recolour: rerun with `--tagline` / `--accent` plus `--update`
-  (rewrites changed sources, never `brand/favicon.svg`).
+  (rewrites changed sources, never `brand/favicon.svg`). Without them, `render`
+  keeps the README banner alt; `--update` also lets it follow the tagline.
 - Re-render stale PNGs only: `npx @rtorcato/brand-kit render`.
 - `--light` adds light-theme banners for the README `<picture>`.
 
