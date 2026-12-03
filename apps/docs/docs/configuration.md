@@ -19,7 +19,11 @@ The first of:
 1. `--tagline "…"`
 2. the repo's entry in the
    [`@rtorcato/shared-docs`](https://github.com/rtorcato/shared-docs) sibling list
-3. the `package.json` `description`
+3. the tagline already in `brand/banner.svg`
+4. the `package.json` `description`
+
+`render` keeps an existing README banner alt. Only `--tagline` or `--update`
+rewrites it.
 
 Keep it to two lines on the mobile banner. brand-kit warns when it will be cut
 off.
