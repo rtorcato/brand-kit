@@ -1,5 +1,11 @@
 # @rtorcato/brand-kit
 
+## 1.3.0
+
+### Minor Changes
+
+- f1c0efb: Add `brand/review.html`, a self-contained review page that shows every generated image on light and dark, lets you mark each one Looks good, Change or Skip, and builds a single instruction to paste to your agent. `init` and `render` write it, and the new `brand-kit review` command rebuilds and opens it.
+
 ## 1.2.2
 
 ### Patch Changes
