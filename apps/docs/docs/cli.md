@@ -6,7 +6,7 @@ sidebar_position: 4
 # CLI reference
 
 ```sh
-npx @rtorcato/brand-kit [init|render|doctor] [options]
+npx @rtorcato/brand-kit [init|render|doctor|review] [options]
 ```
 
 ## Commands
@@ -15,6 +15,7 @@ npx @rtorcato/brand-kit [init|render|doctor] [options]
 |---|---|
 | `init` (default) | Writes the `brand/` SVG sources and `render.sh`, renders PNGs when `rsvg-convert` is installed, adds the README banner, and copies assets into a Docusaurus site. |
 | `render` | Re-renders stale PNGs and `favicon.ico` from `brand/*.svg`. |
+| `review` | Rebuilds [`brand/review.html`](./review.md) and opens it. |
 | `doctor` | Reports missing sources, stale PNGs and a README without the banner. Exits 1 when a source is missing, and with `--strict` on any warning too. |
 
 ## Options
@@ -31,6 +32,7 @@ npx @rtorcato/brand-kit [init|render|doctor] [options]
 | `--ai-provider <p>` | `init` | `higgsfield`, `openai` or `gemini` instead of the first key found. |
 | `--ai-model <id>` | `init` | Override the provider's default model. |
 | `--ai-prompt <text>` | `init` | Style hint added to both prompts, e.g. `"neon line art"`. |
+| `--no-open` | `review` | Write `brand/review.html` without opening it. |
 | `--strict` | `doctor` | Exit 1 on warnings (stale renders, a bannerless README) too. |
 | `--json` | all | Machine-readable output on stdout. |
 | `--yes`, `-y` | all | Accepted for parity; the CLI never prompts. |
@@ -45,6 +47,7 @@ npx @rtorcato/brand-kit --tagline "Short line" --accent "#e879f9"
 npx @rtorcato/brand-kit --tagline "New line" --update     # rewrite changed sources
 npx @rtorcato/brand-kit --social                          # add the social images
 npx @rtorcato/brand-kit render                            # re-render stale PNGs
+npx @rtorcato/brand-kit review                            # check every image in the browser
 npx @rtorcato/brand-kit doctor --strict                   # CI check
 npx @rtorcato/brand-kit --dir ../other-repo               # run against another repo
 ```

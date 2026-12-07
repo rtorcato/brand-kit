@@ -21,15 +21,18 @@ import {
 	syncBrandToDocs,
 } from './brand.js'
 import { exists, read } from './fs.js'
+import { REVIEW_FILE, writeReview } from './review.js'
 
 const HELP = `brand-kit — banner, social card and favicon for a repo
 
-Usage: brand-kit [init|render|doctor] [options]
+Usage: brand-kit [init|render|doctor|review] [options]
 
 Commands:
   init     (default) Write brand/ SVG sources + render.sh, render PNGs when
            rsvg-convert is installed, add the README banner
   render   Re-render stale PNGs and favicon.ico from brand/*.svg
+  review   Rebuild brand/review.html (every image on light and dark, with verdicts and a
+           copyable instruction for your agent) and open it
   doctor   Report missing or drifted sources, stale PNGs and a README without the banner
            (exit 1 when a source is missing; with --strict, on any warning too)
 
@@ -52,6 +55,7 @@ Options:
                     instead of the first key found
   --ai-model <id>   init: override the provider's default model
   --ai-prompt <txt> init: style hint added to both prompts, e.g. "neon line art"
+  --no-open         review: write brand/review.html without opening it
   --strict          doctor: exit 1 on warnings (stale renders, bannerless README) too
   --json            Machine-readable output on stdout
   --yes, -y         Accepted for parity; the CLI never prompts
@@ -151,6 +155,18 @@ async function doctor(
 	return checks
 }
 
+/** Open `file` in the default app. False when there is no opener (a bare CI box). */
+function openFile(file: string): boolean {
+	const [cmd, args]: [string, string[]] =
+		process.platform === 'darwin'
+			? ['open', [file]]
+			: process.platform === 'win32'
+				? ['cmd', ['/c', 'start', '', file]]
+				: ['xdg-open', [file]]
+	const r = spawnSync(cmd, args, { stdio: 'ignore' })
+	return !r.error && r.status === 0
+}
+
 async function main(): Promise<number> {
 	const { values, positionals } = parseArgs({
 		allowPositionals: true,
@@ -166,6 +182,7 @@ async function main(): Promise<number> {
 			'ai-model': { type: 'string' },
 			'ai-prompt': { type: 'string' },
 			strict: { type: 'boolean' },
+			'no-open': { type: 'boolean' },
 			json: { type: 'boolean' },
 			yes: { type: 'boolean', short: 'y' },
 			help: { type: 'boolean', short: 'h' },
@@ -217,7 +234,9 @@ async function main(): Promise<number> {
 	const finish = async (): Promise<string[]> => {
 		const rendered = (await renderBrand(dir)) ?? []
 		const banner = await addReadmeBanner(dir, name, { ...opts, update: values.update })
-		return [...rendered, ...banner, ...(await syncBrandToDocs(dir))]
+		const docs = await syncBrandToDocs(dir)
+		const review = await writeReview(dir, await resolveBrandMeta(pkg, dir, opts))
+		return [...rendered, ...banner, ...docs, ...(review ? [review] : [])]
 	}
 
 	if (command === 'init') {
@@ -245,6 +264,17 @@ async function main(): Promise<number> {
 	}
 	if (command === 'render') {
 		wrote(await finish())
+		return 0
+	}
+	if (command === 'review') {
+		const written = await writeReview(dir, await resolveBrandMeta(pkg, dir, opts), '', true)
+		if (!written) return fail('nothing to review: run `brand-kit` first')
+		const file = path.join(dir, 'brand', REVIEW_FILE)
+		const opened = !values['no-open'] && !values.json && openFile(file)
+		report(
+			{ ok: true, written: [written], file },
+			`wrote ${written}${opened ? ' and opened it' : `\n  ${file}`}`
+		)
 		return 0
 	}
 	if (command === 'doctor') {
