@@ -38,6 +38,17 @@ change the look through flags, never by hand-editing the generated SVGs.
 - Re-render stale PNGs only: `npx @rtorcato/brand-kit render`.
 - `--light` adds light-theme banners for the README `<picture>`.
 
+## Review page (`review`)
+
+`init` and `render` write `brand/review.html`; `npx @rtorcato/brand-kit review`
+rebuilds it and opens it (`--no-open` just writes it). The user marks each image
+Looks good, Change or Skip there and pastes you one instruction. Follow it in
+order: set-wide flags with `--update` first (it rewrites generated SVGs), then
+hand edits to the SVGs in `brand/` (never the PNGs; `--update` never touches
+`favicon.svg`), then `render`, `doctor` and `review`. Report what `doctor` says
+and wait for the next review before committing. If it says every image looks
+good, commit `brand/` as is, running `render` first if a PNG is stale.
+
 ## Social images (`--social`)
 
 `npx @rtorcato/brand-kit --social --json --yes` adds avatar, Instagram post,

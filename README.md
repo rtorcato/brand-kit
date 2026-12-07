@@ -22,9 +22,15 @@ npx @rtorcato/brand-kit --tagline "New line" --update     # rewrite changed sour
 npx @rtorcato/brand-kit --social                          # add Instagram, X, LinkedIn, … images
 npx @rtorcato/brand-kit --light                           # add light-theme banners for GitHub's light mode
 npx @rtorcato/brand-kit render                            # re-render stale PNGs
+npx @rtorcato/brand-kit review                            # open brand/review.html: check every image, copy an instruction for your agent
 npx @rtorcato/brand-kit doctor                            # report drift
 npx @rtorcato/brand-kit doctor --strict                   # CI: exit 1 on warnings too
 ```
+
+`init` and `render` also write `brand/review.html`: one self-contained page that shows
+every image on light and dark, lets you mark each one Looks good, Change or Skip, and
+builds a single instruction to paste to your agent. `brand-kit review` rebuilds it and
+opens it. It works from disk and the page never changes files itself.
 
 Full docs: [docs.torcato.dev/brand-kit](https://docs.torcato.dev/brand-kit/). See [`examples/`](examples) for real output from each mode.
 
