@@ -16,6 +16,8 @@ import {
 	faviconSvg,
 	packIco,
 	DOCS_ASSETS,
+	appIconSvg,
+	webManifest,
 	RENDER_SH,
 	RENDERS,
 	renderBrand,
@@ -228,4 +230,33 @@ test('renderBrand writes PNGs at the RENDERS sizes and a 2-frame favicon.ico', {
 	assert.equal(ico.readUInt16LE(0), 0)
 	assert.equal(ico.readUInt16LE(2), 1)
 	assert.equal(ico.readUInt16LE(4), 2)
+})
+
+test('app icons: opaque accent canvas, maskable mark inside the 80% safe zone', () => {
+	const meta = { name: 'x', accent: '#e879f9' }
+	const touch = appIconSvg(meta, 1)
+	assert.match(touch, /<rect width="512" height="512" fill="#e879f9"\/>/)
+	assert.match(touch, /x="0" y="0" width="512" height="512"/)
+	const maskable = appIconSvg(meta, 0.56)
+	const size = Number(/<image [^>]*width="(\d+)"/.exec(maskable)?.[1])
+	assert.ok(size * Math.SQRT2 <= 512 * 0.8 + 1, 'mark diagonal stays in the safe circle')
+})
+
+test('site.webmanifest lists the four icons and uses the accent as theme_color', () => {
+	const m = JSON.parse(webManifest({ name: 'x', accent: '#e879f9' }))
+	assert.equal(m.theme_color, '#e879f9')
+	assert.deepEqual(
+		m.icons.map((i) => [i.src, i.purpose]),
+		[
+			['icon-192.png', 'any'],
+			['icon-512.png', 'any'],
+			['icon-maskable-192.png', 'maskable'],
+			['icon-maskable-512.png', 'maskable'],
+		]
+	)
+	for (const [, out, w] of RENDERS.filter(([, o]) => o.startsWith('icon-')))
+		assert.ok(
+			m.icons.some((i) => i.src === out && i.sizes === `${w}x${w}`),
+			out
+		)
 })
