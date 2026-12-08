@@ -39,7 +39,10 @@
     "mcp": {
       "recommended": []
     },
-    "exceptions": {},
+    "exceptions": {
+      "Node version consistency": "Build and release on Node 24 (.nvmrc); engines.node stays >=22 until Node 22 EOL on 2027-04-30, and CI still tests 22 (https://github.com/rtorcato/brand-kit/pull/148)",
+      "npm OIDC publish": "The Node 24 bundled npm is 11.x, at least 11.5.1, so no npm upgrade step is needed (https://github.com/rtorcato/brand-kit/pull/148)"
+    },
     "dependabot": {
       "onPr": "label",
       "label": "ai-review"
