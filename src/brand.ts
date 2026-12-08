@@ -279,6 +279,55 @@ export function faviconSvg(meta: BrandMeta): string {
 `
 }
 
+/**
+ * Opaque app icon (`apple-touch-icon.png`, `icon-maskable-*.png`): the accent
+ * fills the canvas, and `brand/favicon.svg` is drawn at `scale` of the width,
+ * centred. iOS and Android apply their own mask, so there are no transparent
+ * corners. Maskable icons keep the mark inside the 80% safe-zone circle.
+ */
+export function appIconSvg(meta: BrandMeta, scale: number): string {
+	const size = Math.round(512 * scale)
+	const off = (512 - size) / 2
+	return `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+	<title>${esc(meta.name)}</title>
+	<rect width="512" height="512" fill="${meta.accent}"/>
+	<!-- Logo mark: brand/favicon.svg — edit that file to change it on every canvas. -->
+	<image href="favicon.svg" x="${off}" y="${off}" width="${size}" height="${size}"/>
+</svg>
+`
+}
+
+/** Mark width as a share of the canvas: full for apple-touch, inside the 80% safe circle for maskable. */
+const APP_ICON_SCALE = 1
+const MASKABLE_ICON_SCALE = 0.56
+
+/** `brand/site.webmanifest`: the four app icons, with the accent as `theme_color`. */
+export function webManifest(meta: BrandMeta): string {
+	const icon = (src: string, size: number, purpose: string) => ({
+		src,
+		sizes: `${size}x${size}`,
+		type: 'image/png',
+		purpose,
+	})
+	return `${JSON.stringify(
+		{
+			name: meta.name,
+			short_name: meta.name,
+			icons: [
+				icon('icon-192.png', 192, 'any'),
+				icon('icon-512.png', 512, 'any'),
+				icon('icon-maskable-192.png', 192, 'maskable'),
+				icon('icon-maskable-512.png', 512, 'maskable'),
+			],
+			theme_color: meta.accent,
+			background_color: meta.accent,
+			display: 'standalone',
+		},
+		null,
+		2
+	)}\n`
+}
+
 /** The logo mark: `brand/favicon.svg`, drawn `size` px square. */
 function mark(x: number, y: number, size: number): string {
 	return `	<!-- Logo mark: brand/favicon.svg — edit that file to change it on every canvas. -->
@@ -523,6 +572,19 @@ rsvg-convert -w 1280 -h 640 brand/social-card.svg   -o brand/social-card.png
 rsvg-convert -w 512  -h 512 brand/favicon.svg       -o brand/favicon-512.png
 echo "rendered: brand/banner.png brand/banner-mobile.png brand/social-card.png brand/favicon-512.png"
 
+# App and PWA icons, each rendered only when its source exists.
+icon() {
+	if [ -f "brand/$1" ]; then
+		rsvg-convert -w "$3" -h "$3" "brand/$1" -o "brand/$2"
+		echo "rendered: brand/$2"
+	fi
+}
+icon app-icon.svg apple-touch-icon.png 180
+icon favicon.svg icon-192.png 192
+icon favicon.svg icon-512.png 512
+icon maskable-icon.svg icon-maskable-192.png 192
+icon maskable-icon.svg icon-maskable-512.png 512
+
 # favicon.ico: the 16 and 32 sizes, packed with ImageMagick when present.
 if command -v magick >/dev/null 2>&1; then
 	magick -background none brand/favicon.svg -define icon:auto-resize=16,32 brand/favicon.ico
@@ -599,6 +661,9 @@ export async function generateBrand(
 		['brand/banner.svg', bannerSvg(meta)],
 		['brand/banner-mobile.svg', bannerMobileSvg(meta)],
 		['brand/social-card.svg', socialCardSvg(meta)],
+		['brand/app-icon.svg', appIconSvg(meta, APP_ICON_SCALE)],
+		['brand/maskable-icon.svg', appIconSvg(meta, MASKABLE_ICON_SCALE)],
+		['brand/site.webmanifest', webManifest(meta)],
 		['brand/render.sh', RENDER_SH, 0o755],
 	]
 	const lightMeta = { ...meta, light: true }
@@ -652,6 +717,11 @@ export const RENDERS: Array<[string, string, number, number]> = [
 	['social-card.svg', 'social-card.png', 1280, 640],
 	['favicon.svg', 'favicon-512.png', 512, 512],
 	['favicon.svg', 'favicon.ico', 32, 32],
+	['app-icon.svg', 'apple-touch-icon.png', 180, 180],
+	['favicon.svg', 'icon-192.png', 192, 192],
+	['favicon.svg', 'icon-512.png', 512, 512],
+	['maskable-icon.svg', 'icon-maskable-192.png', 192, 192],
+	['maskable-icon.svg', 'icon-maskable-512.png', 512, 512],
 	...SOCIAL.map(([stem, w, h]): [string, string, number, number] => [
 		`${stem}.svg`,
 		`${stem}.png`,

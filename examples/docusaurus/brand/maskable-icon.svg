@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+	<title>docs-site</title>
+	<rect width="512" height="512" fill="#25c2a0"/>
+	<!-- Logo mark: brand/favicon.svg — edit that file to change it on every canvas. -->
+	<image href="favicon.svg" x="112.5" y="112.5" width="287" height="287"/>
+</svg>
