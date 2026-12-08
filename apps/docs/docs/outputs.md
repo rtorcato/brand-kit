@@ -14,7 +14,6 @@ sidebar_position: 1
 | `brand/social-card.png` | 1280×640 | The GitHub social preview and `og:image` |
 | `brand/favicon-512.png` | 512×512 | App icon |
 | `brand/favicon.ico` | 16 + 32px | Browser tab |
-
 | `brand/apple-touch-icon.png` | 180×180 | iOS home-screen icon (opaque background) |
 | `brand/icon-192.png`, `brand/icon-512.png` | 192×192, 512×512 | PWA icons |
 | `brand/icon-maskable-192.png`, `brand/icon-maskable-512.png` | 192×192, 512×512 | Maskable PWA icons, mark inside the 80% safe zone |

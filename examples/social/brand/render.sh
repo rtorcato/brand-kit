@@ -17,6 +17,19 @@ rsvg-convert -w 1280 -h 640 brand/social-card.svg   -o brand/social-card.png
 rsvg-convert -w 512  -h 512 brand/favicon.svg       -o brand/favicon-512.png
 echo "rendered: brand/banner.png brand/banner-mobile.png brand/social-card.png brand/favicon-512.png"
 
+# App and PWA icons, each rendered only when its source exists.
+icon() {
+	if [ -f "brand/$1" ]; then
+		rsvg-convert -w "$3" -h "$3" "brand/$1" -o "brand/$2"
+		echo "rendered: brand/$2"
+	fi
+}
+icon app-icon.svg apple-touch-icon.png 180
+icon favicon.svg icon-192.png 192
+icon favicon.svg icon-512.png 512
+icon maskable-icon.svg icon-maskable-192.png 192
+icon maskable-icon.svg icon-maskable-512.png 512
+
 # favicon.ico: the 16 and 32 sizes, packed with ImageMagick when present.
 if command -v magick >/dev/null 2>&1; then
 	magick -background none brand/favicon.svg -define icon:auto-resize=16,32 brand/favicon.ico
