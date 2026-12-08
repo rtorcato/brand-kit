@@ -10,6 +10,20 @@ generated image on light and dark. `brand-kit review` rebuilds it and opens it
 (`--no-open` only writes it). It has inline CSS and JS, system fonts and relative image
 paths, makes no network calls and works opened from disk. The page never changes files itself.
 
+## Try the demo
+
+[Try the demo](pathname:///brand-kit/review-demo/brand/review.html) opens the real review
+page, built by `brand-kit review` from the [social example](https://github.com/rtorcato/brand-kit/tree/main/examples/social)
+(`@acme/social-lib`). It is static and makes no network calls.
+
+![Review page, light theme](../static/img/review-page-light.png)
+
+![Review page, dark theme](../static/img/review-page-dark.png)
+
+To refresh the demo after a page change, copy `examples/social` to a temp directory, run
+`node dist/cli.js review --dir <temp> --no-open`, and copy its `brand/` (without `render.sh`)
+to `apps/docs/static/review-demo/brand/`.
+
 ## What it shows
 
 Groups follow [Outputs](./outputs.md): Icons, README banners, Link preview and Social
