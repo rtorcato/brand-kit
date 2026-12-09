@@ -10,7 +10,11 @@
     "social-card",
     "favicon",
     "readme",
-    "rtorcato"
+    "rtorcato",
+    "claude-code",
+    "claude-code-plugin",
+    "claude-skills",
+    "agent-skills"
   ],
   "author": "Richard Torcato",
   "license": "MIT",
