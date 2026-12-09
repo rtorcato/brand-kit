@@ -6,6 +6,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import {
+	accentOn,
+	contrastRatio,
 	addReadmeBanner,
 	bannerAlt,
 	BANNER_END,
@@ -259,4 +261,18 @@ test('site.webmanifest lists the four icons and uses the accent as theme_color',
 			m.icons.some((i) => i.src === out && i.sizes === `${w}x${w}`),
 			out
 		)
+})
+
+test('light banners darken a bright accent to 3:1 (wordmark) and 4.5:1 (npm pill); dark banners keep it', () => {
+	const meta = { name: 'repo-tooling', tagline: 't', accent: '#2dd4bf', install: 'x' }
+	assert.ok(contrastRatio('#2dd4bf', '#f6f8fa') < 3)
+	const light = bannerSvg({ ...meta, light: true })
+	const fills = [...light.matchAll(/fill="(#[0-9a-f]{6})"/g)].map((m) => m[1])
+	assert.ok(!fills.includes('#2dd4bf'), 'raw accent must not appear on the light canvas')
+	const word = light.match(/<tspan fill="(#[0-9a-f]{6})">tooling/)[1]
+	assert.ok(contrastRatio(word, '#f6f8fa') >= 3)
+	const pill = light.match(/<tspan fill="(#[0-9a-f]{6})">npm i /)[1]
+	assert.ok(contrastRatio(pill, '#f6f8fa') >= 4.5)
+	assert.ok(bannerSvg(meta).includes('fill="#2dd4bf"'))
+	assert.equal(accentOn('#0b6e60', '#f6f8fa', 3), '#0b6e60')
 })
