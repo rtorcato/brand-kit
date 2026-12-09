@@ -1,5 +1,11 @@
 # @rtorcato/brand-kit
 
+## 1.4.2
+
+### Patch Changes
+
+- d7beb38: Add the `claude-code`, `claude-code-plugin`, `claude-skills` and `agent-skills` npm keywords so the package shows up in agent-skill directories.
+
 ## 1.4.1
 
 ### Patch Changes
