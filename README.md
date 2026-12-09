@@ -50,6 +50,13 @@ Arial or DejaVu Sans Mono, whichever fontconfig finds.
 Adds a `brand-kit` skill that runs the CLI for you. It is unversioned and
 follows `main`.
 
+Any agent with the [`skills`](https://www.npmjs.com/package/skills) CLI can install
+the skill straight from GitHub, no clone and no package install:
+
+```bash
+npx skills add https://github.com/rtorcato/brand-kit --skill brand-kit
+```
+
 ## What you get
 
 | File | Size |
