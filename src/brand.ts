@@ -143,6 +143,45 @@ function balance(words: string[], count: number, maxChars: number): string[] {
 	return lines
 }
 
+/** WCAG relative luminance of a `#rrggbb` colour. */
+function relativeLuminance(hex: string): number {
+	const n = Number.parseInt(hex.slice(1), 16)
+	const lin = (c: number) => {
+		const v = c / 255
+		return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+	}
+	return 0.2126 * lin((n >> 16) & 0xff) + 0.7152 * lin((n >> 8) & 0xff) + 0.0722 * lin(n & 0xff)
+}
+
+/** WCAG contrast ratio between two `#rrggbb` colours. */
+export function contrastRatio(a: string, b: string): number {
+	const la = relativeLuminance(a)
+	const lb = relativeLuminance(b)
+	return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
+}
+
+/**
+ * The accent, darkened toward black (hue kept) until it reaches `min`:1 on `bg`.
+ * Returned untouched when it already passes, so dark accents stay exactly as set.
+ */
+export function accentOn(accent: string, bg: string, min: number): string {
+	if (!/^#[0-9a-f]{6}$/i.test(accent)) return accent
+	const n = Number.parseInt(accent.slice(1), 16)
+	const rgb = [(n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff]
+	for (let k = 0; k <= 100; k++) {
+		const f = 1 - k / 100
+		const hex = `#${rgb
+			.map((c) =>
+				Math.round(c * f)
+					.toString(16)
+					.padStart(2, '0')
+			)
+			.join('')}`
+		if (contrastRatio(hex, bg) >= min) return hex
+	}
+	return '#000000'
+}
+
 /** Near-black and near-white are background, not brand — skip them when sniffing a favicon. */
 function isBackgroundColour(hex: string): boolean {
 	const n = Number.parseInt(hex.slice(1), 16)
@@ -339,7 +378,14 @@ function wordmark(meta: BrandMeta): string {
 	const text = meta.light ? LIGHT.text : TEXT
 	// The grey fallback accent marks an unbranded repo, but grey on the last
 	// segment reads as disabled, so the whole name is drawn in text instead.
-	const accent = meta.accent === NEUTRAL_ACCENT ? text : meta.accent
+	// The wordmark is large display text (AA: 3:1); on the light canvas a bright
+	// accent is darkened to reach it.
+	const accent =
+		meta.accent === NEUTRAL_ACCENT
+			? text
+			: meta.light
+				? accentOn(meta.accent, LIGHT.bg[1] ?? '#f6f8fa', 3)
+				: meta.accent
 	const i = meta.name.lastIndexOf('-')
 	if (i <= 0) return `<tspan fill="${accent}">${esc(meta.name)}</tspan>`
 	return `<tspan fill="${text}">${esc(meta.name.slice(0, i + 1))}</tspan><tspan fill="${accent}">${esc(meta.name.slice(i + 1))}</tspan>`
@@ -370,7 +416,7 @@ function installPanel(
 	if (!meta.install) return ''
 	return `
 	<rect x="${opts.x}" y="${opts.y}" width="${opts.w}" height="${opts.h}" rx="14" fill="${meta.light ? LIGHT.pill : '#11151d'}" stroke="${meta.light ? LIGHT.stroke : '#30363d'}" stroke-width="1"/>
-	<text xml:space="preserve" x="${opts.x + opts.w / 2}" y="${opts.y + opts.h / 2 + opts.size / 3}" text-anchor="middle" font-family="${MONO}" font-size="${opts.size}"><tspan fill="${meta.accent}">npm i </tspan><tspan fill="${meta.light ? LIGHT.text : TEXT}">${esc(meta.install)}</tspan></text>`
+	<text xml:space="preserve" x="${opts.x + opts.w / 2}" y="${opts.y + opts.h / 2 + opts.size / 3}" text-anchor="middle" font-family="${MONO}" font-size="${opts.size}"><tspan fill="${meta.light ? accentOn(meta.accent, LIGHT.pill, 4.5) : meta.accent}">npm i </tspan><tspan fill="${meta.light ? LIGHT.text : TEXT}">${esc(meta.install)}</tspan></text>`
 }
 
 /**
