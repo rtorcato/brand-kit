@@ -213,6 +213,44 @@ test('render staleness follows content, not mtimes', {
 	assert.ok(run(dir, 'render').stdout.includes('brand/banner.png'))
 })
 
+test('render.sh records what it renders, so nothing reads as stale (#189, #190)', () => {
+	const dir = repo()
+	run(dir, '--social')
+	writeFileSync(join(dir, 'brand/background.png'), 'bg')
+	// Fake rsvg-convert and magick: each only has to create its output file.
+	const bin = mkdtempSync(join(tmpdir(), 'brand-kit-bin-'))
+	const fake = '#!/bin/sh\nfor out; do :; done\necho png > "$out"\n'
+	for (const tool of ['rsvg-convert', 'magick']) {
+		writeFileSync(join(bin, tool), fake, { mode: 0o755 })
+	}
+	const render = () => {
+		const res = spawnSync('bash', [join(dir, 'brand/render.sh')], {
+			encoding: 'utf8',
+			env: { PATH: `${bin}:/usr/bin:/bin` },
+		})
+		assert.equal(res.status, 0, res.stderr)
+		return readFileSync(join(dir, 'brand/.render.json'), 'utf8')
+	}
+	const stale = () =>
+		JSON.parse(run(dir, 'doctor', '--json').stdout).checks.filter((c) =>
+			c.detail?.startsWith('out of date')
+		)
+	const first = render()
+	assert.doesNotThrow(() => JSON.parse(first))
+	assert.deepEqual(stale(), [])
+	assert.equal(render(), first)
+	// An edited source is stale until the script records its new hash, in place.
+	const banner = join(dir, 'brand/banner.svg')
+	writeFileSync(banner, `${readFileSync(banner, 'utf8')}<!-- edit -->`)
+	assert.deepEqual(
+		stale().map((c) => c.check),
+		['brand/banner.png']
+	)
+	const next = render()
+	assert.deepEqual(stale(), [])
+	assert.deepEqual(Object.keys(JSON.parse(next)), Object.keys(JSON.parse(first)))
+})
+
 test('--light writes light banners and render.sh lists them; plain init does not', () => {
 	assert.ok(!existsSync(join(repo(), 'brand/banner-light.svg')))
 	const dir = repo()
