@@ -1,5 +1,11 @@
 # @rtorcato/brand-kit
 
+## 1.4.3
+
+### Patch Changes
+
+- c977dda: `brand/render.sh` now records what it renders in `brand/.render.json`, so `doctor` and the review page no longer report those PNGs as out of date. Run `brand-kit --update` to pick up the new script.
+
 ## 1.4.2
 
 ### Patch Changes
