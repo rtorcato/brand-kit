@@ -304,8 +304,11 @@ export function buildInstruction(s: InstructionInput): string {
 	if (s.items.length === 0 && s.flags.length === 0) return ''
 	const steps: string[] = []
 	if (s.flags.length) {
+		const run = `${cli} ${s.flags.join(' ')} --update`
+		// A tagline may hold backticks, so the code span needs a longer run of them.
+		const fence = '`'.repeat(1 + Math.max(0, ...(run.match(/`+/g) ?? []).map((m) => m.length)))
 		steps.push(
-			`Run \`${cli} ${s.flags.join(' ')} --update\` first. \`--update\` rewrites the generated SVGs, so it must run before any hand edit.`
+			`Run ${fence}${run}${fence} first. \`--update\` rewrites the generated SVGs, so it must run before any hand edit.`
 		)
 	}
 	if (s.items.length) {
