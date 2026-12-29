@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { buildInstruction, buildReviewModel, icoFrames, pngSize } from '../dist/review.js'
+import { REVIEW_JS } from '../dist/review-page.js'
 
 const cli = new URL('../dist/cli.js', import.meta.url).pathname
 const run = (dir, ...args) => spawnSync('node', [cli, ...args, '--dir', dir], { encoding: 'utf8' })
@@ -182,4 +183,36 @@ test('when every card is Looks good the instruction is an approval', () => {
 	const stale = buildInstruction({ items: [], flags: [], approved: true, stale: ['banner.png'] })
 	assert.match(stale, /banner\.png.*run `npx @rtorcato\/brand-kit render` first/)
 	assert.equal(buildInstruction({ items: [], flags: [], approved: false, stale: [] }), '')
+})
+
+/** The page's own `flags()`, run with a typed tagline. */
+function taglineFlag(tagline) {
+	const src = REVIEW_JS.slice(
+		REVIEW_JS.indexOf('function shq('),
+		REVIEW_JS.indexOf('function instruction(')
+	)
+	const set = { accentMode: 'keep', taglineMode: 'new', tagline }
+	return new Function('SET', 'D', `${src}return flags()`)(set, {
+		set: { light: true, social: true },
+	})[0]
+}
+
+test('the copied --tagline reaches the shell literally', {
+	skip: process.platform === 'win32',
+}, () => {
+	for (const tagline of [
+		"it's here",
+		'$(echo no) `echo no` $HOME \\ "q" ! ; & | > x',
+		"'; echo no; '",
+	]) {
+		const flag = taglineFlag(tagline)
+		const r = spawnSync('sh', ['-c', `printf '%s\\n' ${flag}`], { encoding: 'utf8' })
+		assert.equal(r.stdout, `--tagline\n${tagline}\n`)
+	}
+})
+
+test('a backtick in a flag does not end the code span early', () => {
+	const flag = "--tagline 'The `npx` CLI'"
+	const text = buildInstruction({ items: [], flags: [flag], approved: false, stale: [] })
+	assert.ok(text.includes(`Run \`\`npx @rtorcato/brand-kit ${flag} --update\`\` first.`))
 })

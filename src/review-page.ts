@@ -168,10 +168,12 @@ function autoNotes(c) {
     n.push('the file is ' + c.actual[0] + 'x' + c.actual[1] + ', expected ' + c.expected[0] + 'x' + c.expected[1]);
   return n;
 }
+// POSIX single quotes: the shell takes every character inside them literally.
+function shq(s) { return "'" + s.replace(/'/g, "'\\''") + "'"; }
 function flags() {
   var f = [];
   if (SET.accentMode === 'pick' && /^#[0-9a-f]{6}$/i.test(SET.accent) && SET.accent.toLowerCase() !== D.set.accent.toLowerCase()) f.push('--accent "' + SET.accent.toLowerCase() + '"');
-  if (SET.taglineMode === 'new' && SET.tagline.trim() && SET.tagline !== D.set.tagline) f.push('--tagline "' + SET.tagline.trim().replace(/(["\\$])/g, '\\$1') + '"');
+  if (SET.taglineMode === 'new' && SET.tagline.trim() && SET.tagline !== D.set.tagline) f.push('--tagline ' + shq(SET.tagline.trim()));
   if (!D.set.light && SET.light) f.push('--light');
   if (!D.set.social && SET.social) f.push('--social');
   return f;

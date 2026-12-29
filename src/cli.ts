@@ -21,6 +21,7 @@ import {
 	syncBrandToDocs,
 } from './brand.js'
 import { exists, read } from './fs.js'
+import { openCommand } from './open.js'
 import { REVIEW_FILE, writeReview } from './review.js'
 
 const HELP = `brand-kit — banner, social card and favicon for a repo
@@ -157,13 +158,8 @@ async function doctor(
 
 /** Open `file` in the default app. False when there is no opener (a bare CI box). */
 function openFile(file: string): boolean {
-	const [cmd, args]: [string, string[]] =
-		process.platform === 'darwin'
-			? ['open', [file]]
-			: process.platform === 'win32'
-				? ['cmd', ['/c', 'start', '', file]]
-				: ['xdg-open', [file]]
-	const r = spawnSync(cmd, args, { stdio: 'ignore' })
+	const { cmd, args, env } = openCommand(file)
+	const r = spawnSync(cmd, args, { stdio: 'ignore', env: { ...process.env, ...env } })
 	return !r.error && r.status === 0
 }
 
