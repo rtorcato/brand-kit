@@ -660,7 +660,8 @@ icon maskable-icon.svg icon-maskable-512.png 512
 
 # favicon.ico: the 16 and 32 sizes, packed with ImageMagick when present.
 if command -v magick >/dev/null 2>&1; then
-	magick -background none brand/favicon.svg -define icon:auto-resize=16,32 brand/favicon.ico
+	# From the PNG: ImageMagick's own SVG reader fails on <text> when it has no fonts (#196).
+	magick brand/favicon-512.png -define icon:auto-resize=16,32 brand/favicon.ico
 	record favicon.ico favicon.svg
 	echo "rendered: brand/favicon.ico"
 else
