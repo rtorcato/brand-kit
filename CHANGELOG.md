@@ -1,5 +1,12 @@
 # @rtorcato/brand-kit
 
+## 1.4.4
+
+### Patch Changes
+
+- 7074a71: The review page single-quotes a typed tagline in the command it copies, and `brand-kit review` on Windows opens the page without a shell parsing its path.
+- 21494f8: `brand/render.sh` no longer exits 1 at `favicon.ico` when ImageMagick has no fonts (as Homebrew installs it). Run `brand-kit --update` to refresh an existing script.
+
 ## 1.4.3
 
 ### Patch Changes
